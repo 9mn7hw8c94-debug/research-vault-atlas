@@ -1,0 +1,15 @@
+# Research repository design review
+
+## Findings and implications
+
+- [Zotero collections and tags](https://www.zotero.org/support/collections_and_tags/) allow one item in several collections and tags. Use a single source record with multiple topic links, rather than duplicate text per topic. [Zotero duplicate detection](https://www.zotero.org/support/duplicate_detection) offers candidates for review; keep merges explicit and reversible.
+- [Zotero data directory](https://www.zotero.org/support/zotero_data) separates database metadata and stored attachments, and warns sync is not a substitute for backups. Keep local data and attachments in a documented backup and restore procedure, with a portable export. [Zotero syncing](https://www.zotero.org/support/sync) warns against putting live databases in cloud sync folders.
+- [Obsidian properties](https://obsidian.md/help/Editing+and+formatting/Properties) supports typed fields, tags, aliases and property search. Expose structured metadata alongside readable text; make aliases and dates searchable. Property types have limits, including nested properties.
+- [Haystack pipelines](https://docs.haystack.deepset.ai/docs/pipelines) separates indexing and querying into composable components. [Haystack evaluation](https://docs.haystack.deepset.ai/docs/evaluation) distinguishes component and end-to-end evaluation. Keep retrieval and ingestion separate, and measure retrieval against a small labeled query set. The pipeline is a design pattern, not a guarantee of truth or automatic learning.
+- [MCP tools](https://modelcontextprotocol.io/specification/2025-06-18/server/tools) advertise input schemas, and recommend human control over tool calls. [MCP transports](https://modelcontextprotocol.io/specification/2025-06-18/basic/transports) specifies stdio and Streamable HTTP, with origin validation, local binding and authentication for HTTP. Prefer local stdio for the initial release; write proposals with explicit review.
+- [SQLite FTS5](https://www.sqlite.org/fts5.html) provides full text search and BM25 ranking. Use a local searchable index, preserve original source text, and test known queries. [SQLite backup API](https://www.sqlite.org/backup.html) creates a consistent snapshot of a live database; use the backup API and verify restores.
+- [GitHub repository best practices](https://docs.github.com/en/repositories/creating-and-managing-repositories/best-practices-for-repositories) recommends README, license, contribution and security guidance, and repository security features. Exclude local databases and secrets from Git; include synthetic examples and CI. GitHub settings require owner action after publication.
+
+## Scope
+
+This is a review of selected official documentation, not an exhaustive market comparison or proof of superiority. No private source material was sent to public search. Retrieval improves as records are added and reviewed, but storing records does not retrain a model. Evaluate new evidence and record limitations and outcomes.

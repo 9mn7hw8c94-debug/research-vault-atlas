@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+ <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+ <meta name="vault-token" content="__TOKEN__"><title>Research Vault Atlas</title>
+ <link rel="icon" type="image/svg+xml" href="/assets/icon.svg">
+ <link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script>
+</head>
+<body>
+ <a class="skip" href="#workspace">Skip to workspace</a>
+ <div class="app-shell">
+  <aside class="sidebar">
+   <div class="identity"><img src="/assets/icon.svg" alt="" width="44" height="44">
+    <div><strong>Research Vault Atlas</strong><span>Knowledge workspace</span></div></div>
+   <p class="nav-label">Workspace</p>
+   <nav class="side-nav" aria-label="Workspace views">
+    <button data-panel="library" aria-current="page"><span aria-hidden="true">▤</span> Library</button>
+    <button data-panel="review"><span aria-hidden="true">✓</span> Review queue</button>
+    <button data-panel="coverage"><span aria-hidden="true">◈</span> Research coverage</button>
+    <button data-panel="activity"><span aria-hidden="true">◷</span> Activity</button>
+    <button data-panel="storage"><span aria-hidden="true">▱</span> External storage</button>
+    <button data-panel="agents"><span aria-hidden="true">⌘</span> Agent access</button>
+   </nav>
+   <div class="sidebar-note"><span class="dot"></span><div><strong>Local workspace</strong><small>Stored on this device</small></div></div>
+  </aside>
+  <main id="workspace">
+   <div class="topline"><span>Workspace <b>/</b> <span id="crumb">Library</span></span><span class="local"><i></i> Local session</span></div>
+   <header class="hero">
+    <div><p class="eyebrow">Knowledge library</p><h1 id="page-title">Research workspace</h1>
+     <p id="page-description">Collect evidence, preserve ideas and review reusable methods.</p></div>
+    <button id="new-record" class="primary">＋ Add record</button>
+   </header>
+   <section data-view="library" class="view">
+    <div class="workspace">
+     <section class="library" aria-labelledby="library-title">
+      <h2 id="library-title">Library</h2>
+      <label>Search records<input id="query" type="search" placeholder="Title, content or tags"></label>
+      <div class="filters">
+       <label>Type<select id="kind"><option value="">All types</option><option value="research">Research</option><option value="method">Method</option><option value="canon">Canon</option></select></label>
+       <label>Review status<select id="status"><option value="all">All statuses</option><option value="approved">Approved</option><option value="unreviewed">Unreviewed</option><option value="rejected">Rejected</option></select></label>
+      </div>
+      <p id="count" class="muted" role="status"></p><div id="results" class="results"></div>
+      <button id="more" hidden>Load more</button>
+     </section>
+     <section class="detail" aria-labelledby="detail-title">
+      <h2 id="detail-title">Record details</h2>
+      <div id="record" class="empty"><div class="empty-art"><img src="/assets/icon.svg" width="64" height="64" alt=""></div>
+       <h3>Select a record</h3><p>Inspect sources, version history and review decisions here.</p>
+       <div class="empty-tips"><span>01 · Add evidence</span><span>02 · Review versions</span><span>03 · Reuse methods</span></div>
+      </div>
+     </section>
+    </div>
+   </section>
+   <section data-view="coverage" class="view panel" hidden><h2>Research coverage</h2><p class="muted">Coverage shows metadata gaps. Source accuracy still requires review.</p><div id="coverage-content"></div><div class="actions"><button id="product-assessment">Start product assessment</button></div></section>
+   <section data-view="activity" class="view panel" hidden><h2>Recent activity</h2><p class="muted">The latest 50 record, review and outcome events.</p><div id="activity-content"></div></section>
+   <section data-view="storage" class="view panel" hidden>
+    <h2>Connect a local folder</h2>
+    <p>Choose a specific research folder on a mounted drive or locally synced cloud storage. Preview reads text files and may download cloud placeholders.</p>
+    <form id="folder-form">
+     <label>Folder path<input id="folder-path" required placeholder="/Volumes/Drive/Research"></label>
+     <div class="actions"><button type="submit">Preview folder</button></div>
+    </form>
+    <p id="folder-status" role="status" class="muted"></p><div id="folder-preview"></div>
+    <h3>Previously imported folders</h3><div id="folder-list"></div>
+    <p class="muted">Only .md, .markdown and .txt files are read. Imports create unreviewed versions. The vault never writes to the source folder. Refresh manually to check for changes.</p>
+   </section>
+   <section data-view="agents" class="view panel" hidden>
+    <h2>Connect an AI agent</h2><p>Configure a local MCP client to search approved records and submit unreviewed proposals.</p>
+    <label>Configuration format<select id="config-format"><option value="codex">Codex TOML</option><option value="json">MCP JSON</option></select></label>
+    <pre id="config-text" tabindex="0"></pre><button id="copy-config">Copy configuration</button>
+    <p class="muted">Remote chat services cannot reach this local server automatically. Review the client’s permissions before connecting.</p>
+   </section>
+   <p id="notice" role="status" aria-live="polite"></p>
+  </main>
+ </div>
+ <dialog id="editor"><form id="form">
+  <div class="dialog-heading"><h2 id="editor-title">Add record</h2><button type="button" id="cancel" aria-label="Close editor">×</button></div>
+  <p class="muted">New records and revisions start unreviewed.</p>
+  <label>Title<input id="title" required maxlength="300"></label>
+  <label>Type<select id="edit-kind"><option value="research">Research</option><option value="method">Method</option><option value="canon">Canon</option></select></label>
+  <label>Content<textarea id="body" required rows="8" maxlength="100000"></textarea></label>
+  <label>Plain-language summary<textarea id="summary" rows="3" maxlength="10000"></textarea></label>
+  <label>Source links, one per line<textarea id="sources" rows="3"></textarea></label>
+  <label>Tags, separated by commas<input id="tags"></label>
+  <label>Limitations<textarea id="limitations" rows="3" maxlength="10000"></textarea></label>
+  <div class="actions"><button type="submit" class="primary">Save unreviewed</button><button type="button" id="cancel-bottom">Cancel</button></div>
+  <p id="edit-error" role="alert"></p>
+ </form></dialog>
+</body>
+</html>

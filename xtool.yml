@@ -1,0 +1,3 @@
+version: 1
+bundleID: org.researchvault.desktop
+skipLSP: true
