@@ -74,6 +74,10 @@ def handle(message):
     return dict(jsonrpc="2.0",id=ident,result=result)
 
 def main():
+    # MCP stdio is UTF-8 even when Windows uses a legacy console code page.
+    for stream in (sys.stdin,sys.stdout):
+        if hasattr(stream,"reconfigure"):
+            stream.reconfigure(encoding="utf-8")
     for line in sys.stdin:
         try:
             if len(line)>300000:

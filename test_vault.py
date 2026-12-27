@@ -1,8 +1,11 @@
 import concurrent.futures
 from contextlib import closing
 import json
+import os
 from pathlib import Path
 import sqlite3
+import subprocess
+import sys
 import tempfile
 import unittest
 from research_vault import core, mcp
@@ -118,5 +121,15 @@ class VaultTests(unittest.TestCase):
         response=mcp.handle(dict(jsonrpc="2.0",id=1,method="initialize",params=dict(protocolVersion="2025-06-18")))
         self.assertEqual(response["result"]["protocolVersion"],"2025-06-18")
         self.assertIsNone(mcp.handle(dict(jsonrpc="2.0",method="notifications/initialized")))
+    def test_mcp_utf8_with_legacy_console_encoding(self):
+        message=dict(jsonrpc="2.0",id=1,method="tools/call",params=dict(
+            name="vault_propose",arguments=dict(title="音楽",body="Café")))
+        result=subprocess.run([sys.executable,"-B",str(Path(__file__).parent/"mcp_server.py")],
+            input=(json.dumps(message,ensure_ascii=False)+"\n").encode("utf-8"),
+            capture_output=True,check=True,
+            env=dict(os.environ,VAULT_DB=str(self.path),PYTHONIOENCODING="ascii"))
+        response=json.loads(result.stdout.decode("utf-8"))
+        self.assertFalse(response["result"].get("isError",False))
+        self.assertIn("音楽",core.search("音楽",path=self.path)[0]["title"])
 if __name__=="__main__":
     unittest.main()
