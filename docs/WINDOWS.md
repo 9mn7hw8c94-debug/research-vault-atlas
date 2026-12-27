@@ -3,14 +3,15 @@
 ## Install
 
 1. Open the repository's [Releases](https://github.com/9mn7hw8c94-debug/research-vault-atlas/releases).
-2. Download `Research-Vault-Atlas-Windows-x64.zip` and its `.sha256` file.
+2. If a Windows release is available, download `Research-Vault-Atlas-Windows-x64.zip` and its `.sha256` file.
+   If the assets are absent, build from source on Windows as described below.
 3. Verify the hash in PowerShell with `Get-FileHash .\Research-Vault-Atlas-Windows-x64.zip -Algorithm SHA256`.
    Compare it with the published checksum. A matching hash checks integrity, not publisher identity.
 4. Extract the entire ZIP to a folder you own. Keep both executables together.
 5. Open `ResearchVaultAtlas.exe`. If WebView2 is missing, install the
    [Microsoft Edge WebView2 Evergreen Runtime](https://developer.microsoft.com/microsoft-edge/webview2/).
 
-The current build is for x64 Windows. The executables are unsigned unless a
+The build target is x64 Windows. The executables are unsigned unless a
 release explicitly states otherwise. Windows may warn about unknown publishers.
 Verify the source and publisher before deciding whether to run a file.
 

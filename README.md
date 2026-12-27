@@ -48,15 +48,15 @@ Requirements are Python 3.9 or newer with SQLite FTS5 and JSON support. No Pytho
 
 Open the loopback URL printed in the terminal. Use Ctrl+C to stop the server. The default database is in your home directory at .research-vault/vault-v1.sqlite3. Set VAULT_DB to use a different path. Existing older starter databases are left untouched.
 
-## Download the Windows app
+## Windows desktop
 
-Open [Releases](https://github.com/9mn7hw8c94-debug/research-vault-atlas/releases) and download
-`Research-Vault-Atlas-Windows-x64.zip` and its SHA-256 file from the latest Windows release.
-Verify the checksum, extract the ZIP, and keep `ResearchVaultAtlas.exe` and
-`ResearchVaultAgent.exe` together. Open `ResearchVaultAtlas.exe` for the desktop app.
-The Microsoft Edge WebView2 Evergreen Runtime is required. See the
-[Windows guide](docs/WINDOWS.md) for installation, agent setup and source builds.
-The Windows executables are unsigned unless the release explicitly states otherwise.
+The repository includes a Windows x64 desktop wrapper, a bundled-agent build
+script and an automated build workflow. A verified Windows ZIP has not yet
+been published because the hosted Actions build was blocked by an account
+billing issue. See the [Windows guide](docs/WINDOWS.md) to build on Windows.
+Once a release contains the Windows ZIP and checksum, extract both executables
+together and open `ResearchVaultAtlas.exe`. WebView2 Evergreen is required.
+The executables are unsigned unless the release states otherwise.
 
 ## Download or build the Mac app
 
