@@ -5,7 +5,7 @@ from urllib.parse import parse_qs, urlsplit
 import json
 import secrets
 import sys
-from . import core
+from . import core, assistant
 
 ROOT=Path(__file__).resolve().parent.parent
 STATIC={"/":("index.html","text/html; charset=utf-8"),
@@ -13,6 +13,12 @@ STATIC={"/":("index.html","text/html; charset=utf-8"),
         "/style.css":("style.css","text/css; charset=utf-8"),
         "/assets/icon.svg":("assets/icon.svg","image/svg+xml"),
         "/assets/logo.svg":("assets/logo.svg","image/svg+xml")}
+
+def agent_connection():
+    """Return a usable local stdio command for source and packaged desktop builds."""
+    if getattr(sys,"frozen",False) and sys.platform=="win32":
+        return dict(command=str(Path(sys.executable).parent/"ResearchVaultAgent.exe"),args=[])
+    return dict(command=sys.executable,args=["-B",str(ROOT/"mcp_server.py")])
 
 class VaultServer(ThreadingHTTPServer):
     daemon_threads=True
@@ -64,8 +70,7 @@ class Handler(BaseHTTPRequestHandler):
             if url.path=="/api/overview":
                 return self.reply(200,core.overview())
             if url.path=="/api/connection":
-                script=str(ROOT/"mcp_server.py")
-                return self.reply(200,dict(command=sys.executable,args=["-B",script]))
+                return self.reply(200,agent_connection())
             if url.path=="/api/search":
                 return self.reply(200,core.search(query=params.get("q",[""])[0],
                     kind=params.get("kind",[""])[0],status=params.get("status",["all"])[0],
@@ -91,6 +96,10 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reply(200,core.folder_preview(data["folder"]))
             if self.path=="/api/folder/import" and set(data)=={"folder","fingerprint"}:
                 return self.reply(200,core.folder_import(data["folder"],data["fingerprint"]))
+            if self.path=="/api/assistant/chat" and set(data)<= {"query","model","history","public_query"}:
+                return self.reply(200,assistant.chat(**data))
+            if self.path=="/api/assistant/search" and set(data)=={"query"}:
+                return self.reply(200,assistant.public_search(data["query"]))
             allowed={"/api/add":{"title","body","kind","sources","tags","limitations","summary","record_id"},
                      "/api/review":{"record_id","version","decision","note"},
                      "/api/feedback":{"record_id","version","outcome","note"}}
@@ -108,7 +117,7 @@ class Handler(BaseHTTPRequestHandler):
         except (ValueError,TypeError,UnicodeError):
             return self.reply(400,{"error":"Invalid request"})
         except Exception:
-            return self.reply(500,{"error":"Local storage error"})
+            return self.reply(500,{"error":"Operation failed. Check the local model or network connection and try again."})
 
 def main():
     import argparse

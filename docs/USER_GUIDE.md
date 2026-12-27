@@ -2,10 +2,11 @@
 
 ## 1. Start the workspace
 
-1. On macOS, install Python 3 with SQLite FTS5 and JSON support. Install Xcode and xtool if building the app from source.
-2. Run `./scripts/build_macos_app.sh` from the repository directory. Open the app in Applications. The local build is ad hoc signed.
-3. On any supported platform, run `python3 server.py` and open the local address printed in the terminal.
-4. The default database is `~/.research-vault/vault-v1.sqlite3`. Set `VAULT_DB` before starting to use a different location. Keep the live database on a local disk.
+1. On Windows, see the [Windows guide](WINDOWS.md) for the desktop app and agent setup.
+2. On macOS, install Python 3 with SQLite FTS5 and JSON support. Install Xcode and xtool if building the app from source.
+3. Run `./scripts/build_macos_app.sh` from the repository directory. Open the app in Applications. The local build is ad hoc signed.
+4. On any supported platform, run `python3 server.py` and open the local address printed in the terminal.
+5. The default database is `~/.research-vault/vault-v1.sqlite3`. Set `VAULT_DB` before starting to use a different location. Keep the live database on a local disk.
 
 ## 2. Add and find research
 
@@ -49,8 +50,10 @@
 
 1. Try the method on a real task and record the observed result. Keep the evidence and limitations with the record.
 2. Search for relevant prior work before starting the next task. Verify changing claims with current sources.
-3. Review proposed methods before approving them. Saved feedback improves future context selection when an agent uses it. It does not retrain the underlying model.
-4. Run the synthetic benchmark with `python3 -B scripts/evaluate_retrieval.py`. Its small fixture set does not measure accuracy on your own data.
+3. Review proposed methods before approving them. Save preferences as tagged methods with explicit instructions.
+4. The agent context tool searches approved records and adjusts their order using up to ten recent non-inconclusive outcomes per version. Helpful and unhelpful outcomes influence ranking in opposite directions. Mixed outcomes are neutral. The adjustment is bounded and does not change approval status.
+5. This process does not retrain the underlying model or verify facts. Review the returned sources and limitations, and test the method on your own tasks.
+6. Run the synthetic benchmark with `python3 -B scripts/evaluate_retrieval.py`. Its small fixture set does not measure accuracy on your own data.
 
 ## 8. Troubleshooting
 

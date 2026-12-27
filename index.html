@@ -19,6 +19,7 @@
     <button data-panel="coverage"><span aria-hidden="true">◈</span> Research coverage</button>
     <button data-panel="activity"><span aria-hidden="true">◷</span> Activity</button>
     <button data-panel="storage"><span aria-hidden="true">▱</span> External storage</button>
+    <button data-panel="assistant"><span aria-hidden="true">✦</span> Research assistant</button>
     <button data-panel="agents"><span aria-hidden="true">⌘</span> Agent access</button>
    </nav>
    <div class="sidebar-note"><span class="dot"></span><div><strong>Local workspace</strong><small>Stored on this device</small></div></div>
@@ -63,6 +64,27 @@
     <p id="folder-status" role="status" class="muted"></p><div id="folder-preview"></div>
     <h3>Previously imported folders</h3><div id="folder-list"></div>
     <p class="muted">Only .md, .markdown and .txt files are read. Imports create unreviewed versions. The vault never writes to the source folder. Refresh manually to check for changes.</p>
+   </section>
+   <section data-view="assistant" class="view panel" hidden>
+    <h2>Research assistant</h2>
+    <p>Find approved evidence in your vault or ask an optional local language model to synthesize it.</p>
+    <label>Local Ollama model (optional)<input id="assistant-model" placeholder="Installed model name" maxlength="145"></label>
+    <p class="muted">Entering a model sends the question, recent chat and retrieved vault excerpts to your local Ollama service. Check its configuration first. Cloud models are unsupported.</p>
+    <div id="assistant-chat" class="chat-log" role="log" aria-live="polite"></div>
+    <form id="assistant-form">
+     <label>Ask about your vault<textarea id="assistant-question" required maxlength="2000" rows="3" placeholder="Find useful methods for character design"></textarea></label>
+     <button class="primary" type="submit">Ask assistant</button>
+    </form>
+    <div class="detail-block">
+     <h3>Public Wikipedia lookup</h3>
+     <p class="muted">Only the public search terms entered below are sent to Wikipedia. Do not include private information.</p>
+     <form id="public-search-form">
+      <label>Public search terms<input id="public-query" required maxlength="200" placeholder="Music theory counterpoint"></label>
+      <button type="submit">Search Wikipedia</button>
+      <label class="check-label"><input type="checkbox" id="use-public"> Include this public search in my next assistant question</label>
+     </form>
+     <div id="public-results" aria-live="polite"></div>
+    </div>
    </section>
    <section data-view="agents" class="view panel" hidden>
     <h2>Connect an AI agent</h2><p>Configure a local MCP client to search approved records and submit unreviewed proposals.</p>

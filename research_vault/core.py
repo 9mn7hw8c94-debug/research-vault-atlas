@@ -305,8 +305,21 @@ def task_context(query,limit=5,path=None):
     terms=[w for w in re.findall(r"\w+",query,flags=re.UNICODE) if w.lower() not in stop]
     if not terms:
         return []
-    rows=search(" ".join(terms),status="approved",limit=limit,path=path,match_any=True)
-    return [get(row["id"],row["version"],path=path) for row in rows]
+    # Retrieve a wider relevant set, then use observed outcomes to adjust its order.
+    # Feedback never promotes unapproved records or changes their content.
+    rows=search(" ".join(terms),status="approved",limit=max(30,limit),path=path,match_any=True)
+    candidates=[]
+    for position,row in enumerate(rows):
+        record=get(row["id"],row["version"],path=path)
+        votes=[f["outcome"] for f in record["feedback"] if f["outcome"]!="inconclusive"]
+        # Bound repeated feedback and shrink small samples toward neutral.
+        recent=votes[-10:]
+        signal=4*(recent.count("helpful")-recent.count("unhelpful"))/(len(recent)+2)
+        record["retrieval"]=dict(text_rank=position+1,feedback_signal=round(signal,3),
+                                 observed_outcomes=len(recent))
+        candidates.append((position-signal,position,record))
+    candidates.sort(key=lambda item:(item[0],item[1]))
+    return [record for _,_,record in candidates[:limit]]
 
 def overview(path=None):
     """Local library metrics and metadata gaps, not a factual verification score."""

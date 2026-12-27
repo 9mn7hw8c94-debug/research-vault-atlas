@@ -57,3 +57,14 @@ class ServerTests(unittest.TestCase):
         self.assertEqual(overview["statuses"]["unreviewed"],1)
         config=json.loads(self.request("/api/connection",token=token))
         self.assertEqual(config["args"][-1].split("/")[-1].split(chr(92))[-1],"mcp_server.py")
+
+class ConnectionTests(unittest.TestCase):
+    def test_packaged_windows_agent_path(self):
+        from unittest.mock import patch
+        from research_vault.server import agent_connection
+        with patch("research_vault.server.sys.frozen",True,create=True), \
+             patch("research_vault.server.sys.platform","win32"), \
+             patch("research_vault.server.sys.executable",str(Path("app")/"ResearchVaultAtlas.exe")):
+            config=agent_connection()
+        self.assertEqual(config["command"],str(Path("app")/"ResearchVaultAgent.exe"))
+        self.assertEqual(config["args"],[])

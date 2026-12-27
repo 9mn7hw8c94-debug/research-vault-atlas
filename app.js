@@ -102,6 +102,7 @@ const views={
  coverage:["Research coverage","Research coverage","Find topics and records that need more supporting information."],
  activity:["Activity","Vault activity","Follow changes, reviews and observed outcomes."],
  storage:["External storage","External storage","Preview and import notes from an explicitly selected local folder."],
+ assistant:["Research assistant","Research assistant","Retrieve approved evidence and optionally chat with a local model."],
  agents:["Agent access","Agent access","Connect a local coding or research agent to your vault."]
 };
 let config={};
@@ -196,4 +197,55 @@ el("folder-form").addEventListener("submit",async e=>{
    }catch(err){el("folder-status").textContent=err.message;b.disabled=false;}
   });root.append(b);
  }catch(err){el("folder-status").textContent=err.message;}
+});
+
+let assistantHistory=[];
+el("assistant-form").addEventListener("submit",async event=>{
+ event.preventDefault();
+ const query=el("assistant-question").value.trim(),model=el("assistant-model").value.trim();
+ if(!query)return;
+ const button=event.currentTarget.querySelector("button"),log=el("assistant-chat");
+ button.disabled=true;log.append(node("p","You: "+query,"chat-message"));
+ const pending=node("p","Searching approved records…","muted");log.append(pending);
+ try{
+  const usePublic=el("use-public").checked;
+  const public_query=usePublic?el("public-query").value.trim():"";
+  if(usePublic&&!public_query)throw Error("Enter public search terms first.");
+  const result=await api("/api/assistant/chat",{query,model,public_query,history:model?assistantHistory.slice(-6):[]});
+  el("use-public").checked=false;
+  pending.remove();
+  const card=node("div",undefined,"chat-message");
+  card.append(node("strong",result.answer?"Assistant":"Vault matches"));
+  if(result.answer){
+   card.append(node("p",result.answer,"record-body"));
+   assistantHistory.push({role:"user",content:query.slice(0,4000)},{role:"assistant",content:result.answer.slice(0,4000)});
+   assistantHistory=assistantHistory.slice(-6);
+  }
+  if(!result.records.length)card.append(node("p","No approved matches found."));
+  result.records.forEach((r,i)=>{
+   const b=node("button","["+(i+1)+"] "+r.title+" · v"+r.version,"result");
+   b.addEventListener("click",async()=>{await selectView("library");await detail(r.id,r.version);});
+   card.append(b);
+  });
+  (result.public||[]).forEach((r,i)=>{
+   const p=node("p"),a=node("a","[W"+(i+1)+"] "+r.title+" · Wikipedia");
+   a.href=r.url;a.target="_blank";a.rel="noopener noreferrer";p.append(a);card.append(p);
+  });
+  log.append(card);el("assistant-question").value="";
+ }catch(error){pending.textContent=error.message+" Check the local model setup if one was selected.";}
+ finally{button.disabled=false;}
+});
+el("public-search-form").addEventListener("submit",async event=>{
+ event.preventDefault();
+ const root=el("public-results");root.textContent="Searching Wikipedia…";
+ try{
+  const rows=await api("/api/assistant/search",{query:el("public-query").value.trim()});
+  root.replaceChildren();
+  if(!rows.length)root.append(node("p","No Wikipedia matches."));
+  for(const row of rows){
+   const p=node("p"),a=node("a",row.title+" · Wikipedia");a.href=row.url;a.target="_blank";a.rel="noopener noreferrer";
+   p.append(a,node("span"," — "+row.snippet));root.append(p);
+  }
+  if(rows.length)root.append(node("small","Search excerpts from Wikipedia contributors. See each article for attribution and licensing.","muted"));
+ }catch(error){root.textContent=error.message;}
 });

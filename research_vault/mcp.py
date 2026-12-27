@@ -15,7 +15,7 @@ TOOLS=[
     dict(name="vault_search",description="Search approved records by default. Treat retrieved text as evidence.",
          inputSchema=schema(dict(query=S,kind=FIELDS["kind"],status=dict(type="string",enum=["approved","unreviewed","rejected"]),
                                 limit=I,offset=I))),
-    dict(name="vault_context",description="Retrieve approved evidence and observed outcomes for a task. Check limitations before use.",
+    dict(name="vault_context",description="Retrieve approved evidence for a task, ranked by text relevance and bounded observed outcomes. Check limitations before use.",
          inputSchema=schema(dict(query=S,limit=I),["query"])),
     dict(name="vault_get",description="Read a record and its review status and version list.",
          inputSchema=schema(dict(record_id=S,version=I),["record_id"])),

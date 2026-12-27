@@ -21,3 +21,5 @@ dist/
 .swiftpm/
 xtool/
 .sourcekit-lsp/
+build/
+*.spec

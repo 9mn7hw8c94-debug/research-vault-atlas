@@ -90,3 +90,9 @@ dialog form{display:grid;gap:12px}
 @media(max-width:480px){.hero{align-items:flex-start;flex-direction:column}.filters{grid-template-columns:1fr}.topline .local{display:none}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
 @media(forced-colors:active){:focus-visible{outline:2px solid Highlight}.side-nav button[aria-current]{border:2px solid Highlight}}
+.chat-log{display:grid;gap:10px;margin:18px 0;max-height:48vh;overflow:auto}
+.chat-message{padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:#f5f8fc;overflow-wrap:anywhere}
+#assistant-form,#public-search-form{display:grid;gap:10px;margin:12px 0}
+#assistant-form button,#public-search-form button{justify-self:start}
+.check-label{display:flex;align-items:center;gap:8px;font-weight:500}
+.check-label input{width:auto}

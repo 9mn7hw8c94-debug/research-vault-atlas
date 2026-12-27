@@ -39,6 +39,22 @@ class VaultTests(unittest.TestCase):
         core.feedback(a["id"],1,"helpful","Readable at thumbnail size",path=self.path)
         result=core.task_context("How to design character silhouettes",path=self.path)
         self.assertEqual(result[0]["feedback"][0]["outcome"],"helpful")
+    def test_feedback_changes_context_ranking_without_approving(self):
+        first=self.add()
+        second=self.add()
+        pending=self.add()
+        for record in (first,second):
+            core.review(record["id"],1,"approved",path=self.path)
+        baseline=core.task_context("character silhouettes",path=self.path)
+        self.assertEqual(len(baseline),2)
+        for _ in range(3):
+            core.feedback(baseline[0]["id"],1,"unhelpful","Did not work",path=self.path)
+            core.feedback(baseline[1]["id"],1,"helpful","Worked well",path=self.path)
+        ranked=core.task_context("character silhouettes",path=self.path)
+        self.assertEqual(ranked[0]["id"],baseline[1]["id"])
+        self.assertGreater(ranked[0]["retrieval"]["feedback_signal"],0)
+        self.assertNotIn(pending["id"],[r["id"] for r in ranked])
+
     def test_backup_restores(self):
         a=self.add()
         dest=Path(self.tmp.name)/"backup.db"
